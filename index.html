@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Обери свій подарунок</title>
+<meta name="claude:search" content="Святкова інтерактивна сторінка з шістьма подарунковими коробками на полицях. Гостя відкриває коробки, обирає м'яку іграшку, квіти, солодощі або пише власне бажання, а наприкінці бачить велике серце, що б'ється, і надсилає свій вибір повідомленням. Interactive Christmas gift picker, gift boxes on red shelves, plush toys.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#8f1a37;--deep:#6d0f28;--ink:#fff3e6;--gold:#f6c667;--pine:#1f5a49}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button,.btn{min-height:50px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:#5c0c22;font:700 17px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#lights{display:block;width:100%;height:74px}
+#lights circle{animation:tw 2.6s infinite alternate}@keyframes tw{to{opacity:.45}}
+header{text-align:center;padding:4px 24px 14px}
+h1{font-size:clamp(34px,7vw,52px)}
+header p{margin:10px auto 0;max-width:30em}
+#shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin:auto;padding:0 12px 210px}
+@media(min-width:640px){#shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.g{display:block;min-height:0;padding:0;border-radius:0;background:none;color:inherit;border-bottom:14px solid var(--deep);box-shadow:0 5px 0 #57091e}
+.g span{display:block;margin-bottom:-4px;height:26px;font-size:16px;opacity:0;transition:opacity .5s .3s}
+.g.open span{opacity:1}
+svg.box{display:block;width:100%;max-width:230px;margin:auto;overflow:visible}
+.it,.lid,.paw{transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .4s;transform-box:view-box;transform-origin:100px 170px}
+.it{transform:translateY(70px) scale(.55);opacity:0}.paw{opacity:0}
+.open .it{transform:none;opacity:1}.open .paw{opacity:1;transition-delay:.4s}
+.open .lid{transform:translate(50px,-110px) rotate(28deg);opacity:0}
+.g:not(.open):hover .lid{transform:translateY(-6px) rotate(-2deg)}
+.g.sel svg{filter:drop-shadow(0 0 12px #f6c667)}
+</style>
+<svg id="lights" viewBox="0 0 900 74" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<div id="pick">
+<header><h1>Обери свій подарунок</h1><p>Зазирни в коробки. Те, що ти обереш, стане справжнім.</p></header>
+<main id="shelf"></main>
+</div>
+<style>
+#sheet{position:fixed;inset:auto 0 0;background:var(--ink);color:#3d0a19;padding:18px 20px max(18px,env(safe-area-inset-bottom));text-align:center;border-radius:26px 26px 0 0;transform:translateY(110%);visibility:hidden;transition:transform .5s,visibility .5s}
+#sheet.up{transform:none;visibility:visible}
+#sheet h2{font-size:26px}#sheet p{margin:4px auto 12px;max-width:30em}
+#sheet button{background:var(--pine);color:#fff;width:min(100%,340px)}#sheet button:disabled{opacity:.45;cursor:default}
+#own{display:block;width:min(100%,420px);margin:0 auto 12px;padding:12px 16px;font:500 17px Nunito,sans-serif;border:2px solid #cfa9a0;border-radius:14px;background:#fff;color:#3d0a19}
+#done{text-align:center;padding:0 24px 40px}
+#done h2{font-size:clamp(34px,7vw,50px)}
+#heart{position:relative;width:min(100%,460px);margin:0 auto 18px;aspect-ratio:1/.95}
+#heart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#beat{transform-origin:200px 190px;animation:grow .9s cubic-bezier(.3,1.6,.5,1) both,beat 1.5s 1s infinite}
+@keyframes grow{from{transform:scale(0)}}@keyframes beat{0%,45%,to{transform:scale(1)}15%{transform:scale(1.045)}28%{transform:scale(1.01)}36%{transform:scale(1.03)}}
+.up1{animation:rise 5s infinite linear;opacity:0}@keyframes rise{0%{transform:translateY(40px);opacity:0}20%{opacity:.9}to{transform:translateY(-190px);opacity:0}}
+#big{position:absolute;left:29%;width:42%;top:22%}#big svg{max-width:none}
+#done>p{max-width:28em;margin:12px auto 20px}
+#msg{background:var(--deep);border-radius:18px;padding:16px 20px;overflow-wrap:anywhere;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#back{margin-top:16px;background:none;color:var(--ink);text-decoration:underline}
+</style>
+<section id="sheet" aria-live="polite"><h2 id="nm"></h2><p id="tx"></p><input id="own" maxlength="140" placeholder="Напиши, що тобі хочеться" aria-label="Твоє бажання" hidden><button id="ok">Обрати й надіслати</button></section>
+<section id="done" hidden>
+<div id="heart"><svg viewBox="0 0 400 380" aria-hidden="true"><defs><linearGradient id="hg" x2=".5" y2="1"><stop stop-color="#ff8c98"/><stop offset="1" stop-color="#e0284f"/></linearGradient><path id="h" d="M200 366C70 270 12 200 12 122 12 58 58 16 112 16c40 0 70 22 88 56 18-34 48-56 88-56 54 0 100 42 100 106 0 78-58 148-188 244z"/><clipPath id="hc"><use href="#h"/></clipPath></defs><g id="beat"><use href="#h" fill="none" stroke="#f6c667" stroke-opacity=".28" stroke-width="22" stroke-linejoin="round"/><use href="#h" fill="url(#hg)"/><path clip-path="url(#hc)" d="M388 60Q400 230 200 340L200 380H400Z" fill="#a80f38" opacity=".35"/><path d="M40 128C38 78 70 44 108 42" fill="none" stroke="#fff3e6" stroke-width="13" stroke-linecap="round" opacity=".75"/><circle cx="46" cy="160" r="6.500" fill="#fff3e6" opacity=".75"/><use href="#h" fill="none" stroke="#f6c667" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round" transform="translate(16 15) scale(.92)"/></g><g id="mini"></g></svg><div id="big" class="open"></div></div>
+<h2>Нехай буде так</h2>
+<p id="state" role="status"></p>
+<p id="msg"></p>
+<div class="row" id="alt" hidden><button id="again">Спробувати ще раз</button><button id="copy">Скопіювати</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a></div>
+<button id="back">Обрати інше</button>
+</section>
+<script>
+{
+const KEY='1b94cadf-ddf7-4ded-b780-ca6fd0129519',URL_='https://6709lol.github.io/podarunok/',$=i=>document.getElementById(i);
+const plush=(c,d,ears)=>`${ears}<ellipse cx="100" cy="150" rx="40" ry="44" fill="${c}"/><circle cx="100" cy="82" r="43" fill="${c}"/><path d="M137 60a43 43 0 0 1-62 57 46 46 0 0 0 62-57z" fill="${d}" opacity=".45"/><ellipse cx="100" cy="96" rx="20" ry="15" fill="#fff3e6"/><circle cx="83" cy="78" r="5" fill="#2c1218"/><circle cx="117" cy="78" r="5" fill="#2c1218"/><circle cx="85" cy="76" r="1.700" fill="#fff"/><circle cx="119" cy="76" r="1.700" fill="#fff"/><path d="M94 89h12l-6 7z" fill="#2c1218"/><path d="M100 96v4m-7 1q4 4 7-1 3 5 7 1" fill="none" stroke="#2c1218" stroke-width="2" stroke-linecap="round"/><g fill="#ff8f8f" opacity=".55"><circle cx="71" cy="93" r="7"/><circle cx="129" cy="93" r="7"/></g>`;
+const flower=(x,y,c)=>`<path d="M${x} ${y}Q100 120 100 175" stroke="#4f9a6d" stroke-width="5" fill="none"/>${[0,72,144,216,288].map(a=>`<circle cx="${x}" cy="${y-13}" r="12" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="9" fill="#f6c667"/>`;
+const pawsOf=c=>`<ellipse cx="72" cy="136" rx="12" ry="10" fill="${c}"/><ellipse cx="128" cy="136" rx="12" ry="10" fill="${c}"/>`;
+const candy=(x,y,c,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="${c}"><path d="M-14 0-34-13V13zM14 0 34-13V13z" opacity=".8"/><circle r="19"/><path d="M-12-13Q2 0-8 16M4-18Q16 0 6 18" stroke="#fff3e6" stroke-width="4" fill="none"/></g>`;
+const G=[
+{n:'Плюшевий ведмедик',t:'Щоб було кого обійняти, коли день видався довгим.',b:'#f3dcc0',r:'#1f5a49',p:pawsOf('#b9794b'),s:plush('#c98a59','#8f5531','<g fill="#c98a59"><circle cx="65" cy="50" r="17"/><circle cx="135" cy="50" r="17"/></g><g fill="#f0c49c"><circle cx="65" cy="50" r="9"/><circle cx="135" cy="50" r="9"/></g>')},
+{n:'Букет квітів',t:'Трохи весни посеред зими.',b:'#1f5a49',r:'#f6c667',s:flower(60,70,'#ff9fa8')+flower(140,72,'#ffd9c9')+flower(100,44,'#fff3e6')+flower(82,98,'#f2748a')+flower(122,104,'#ff9fa8')},
+{n:'М’який зайчик',t:'Тихий, ніжний і завжди поруч.',b:'#e8849a',r:'#fff3e6',p:pawsOf('#efe2dc'),s:plush('#f7ece6','#cdb3ad','<g fill="#f7ece6"><ellipse cx="78" cy="26" rx="13" ry="38" transform="rotate(-9 78 26)"/><ellipse cx="122" cy="26" rx="13" ry="38" transform="rotate(9 122 26)"/></g><g fill="#ffb9bd"><ellipse cx="78" cy="28" rx="6" ry="27" transform="rotate(-9 78 28)"/><ellipse cx="122" cy="28" rx="6" ry="27" transform="rotate(9 122 28)"/></g>')},
+{n:'Щось солодке',t:'Коробка смаколиків для затишного вечора.',b:'#f6c667',r:'#c22c4d',s:candy(66,96,'#e8536f',-20)+candy(134,92,'#3f9a7c',18)+candy(100,52,'#f08a4b',-6)+candy(100,122,'#d8a8e0',8)},
+{n:'Плюшевий котик',t:'Маленьке тепло, яке можна покласти поруч із подушкою.',b:'#7fc0b4',r:'#8f1a37',p:pawsOf('#7f8794'),s:plush('#979fac','#5f6775','<path d="M60 66 58 24 92 44zM140 66 142 24 108 44z" fill="#979fac"/><path d="M66 54 65 35 82 45zM134 54 135 35 118 45z" fill="#ffb9bd"/>')+'<path d="M48 90l20 3M48 103l20-3M152 90l-20 3M152 103l-20-3" stroke="#fff3e6" stroke-width="2"/>'},
+{n:'Щось інше',t:'Тут порожньо, бо місце лишилося для твого бажання.',b:'#fff3e6',r:'#e8536f',own:1,s:'<path d="M100 14 114 58 160 60 123 87 137 131 100 104 63 131 77 87 40 60 86 58z" fill="#f6c667" stroke="#f6c667" stroke-width="10" stroke-linejoin="round"/><path d="M100 14 114 58 160 60 123 87 137 131 100 104z" fill="#e39f3a" opacity=".5"/>'}];
+const art=g=>`<svg class="box" viewBox="0 -14 200 244" aria-hidden="true"><path d="M36 132h128v14H36z" fill="#3d0a19"/><g class="it">${g.s}</g><path d="M36 140h128v90H36z" fill="${g.b}"/><path d="M132 140h32v90h-32z" fill="#3d0a19" opacity=".13"/><path d="M90 140h20v90H90z" fill="${g.r}"/><g class="paw">${g.p||''}</g><g class="lid"><path d="M28 116h144v28H28z" fill="${g.b}"/><path d="M28 138h144v6H28z" fill="#3d0a19" opacity=".18"/><path d="M90 116h20v28H90z" fill="${g.r}"/><path d="M100 114Q58 112 62 90 72 76 100 114 128 76 138 90 142 112 100 114z" fill="${g.r}"/><path d="M100 114Q74 108 71 96 82 94 100 114 118 94 129 96 126 108 100 114z" fill="#3d0a19" opacity=".2"/></g></svg>`;
+$('lights').innerHTML='<path d="M0 8Q75 60 150 14T300 14 450 14 600 14 750 14 900 8" fill="none" stroke="#1f5a49" stroke-width="4"/>';
+{const p=$('lights').firstChild,L=p.getTotalLength(),C=['#f6c667','#ff9fa8','#8fe0cb','#fff3e6'];let h='';for(let i=1;i<26;i++){const q=p.getPointAtLength(L*i/26);h+=`<circle cx="${q.x}" cy="${q.y+9}" r="17" fill="${C[i%4]}" opacity=".18"/><circle cx="${q.x}" cy="${q.y+9}" r="7" fill="${C[i%4]}" style="animation-delay:${-i*.7}s"/>`}$('lights').insertAdjacentHTML('beforeend',h)}
+$('shelf').innerHTML=G.map((g,i)=>`<button class="g" data-i="${i}" aria-label="Коробка ${i+1}">${art(g)}<span>${g.n}</span></button>`).join('');
+$('mini').innerHTML=[[20,300,.09],[70,340,.06],[120,372,.08],[285,372,.06],[330,330,.1],[372,290,.07],[8,210,.05],[392,200,.06]].map(([a,b,k],i)=>`<g class="up1" style="animation-delay:${i*.63}s"><use href="#h" fill="${i%2?'#ffb3bd':'#f6c667'}" transform="translate(${a-200*k} ${b}) scale(${k})"/></g>`).join('');
+let cur=-1;const boxes=[...document.querySelectorAll('.g')];
+// Вибір надсилається сповіщенням на пошту через Web3Forms
+let busy=false;
+const send=async()=>{if(busy)return;busy=true;$('alt').hidden=true;$('state').textContent='Твій вибір уже летить до мене…';
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const q=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:$('msg').textContent,message:$('msg').textContent})});
+  if(!q.ok||!(await q.json()).success)throw 0;$('state').textContent='Твій вибір уже в мене. Далі вже моя турбота.'}
+ catch{$('state').textContent='Не вдалося надіслати. Спробуй ще раз або надішли мені повідомленням.';$('alt').hidden=false}
+ clearTimeout(t);busy=false};
+$('again').addEventListener('click',send);
+const check=()=>{$('ok').disabled=!!G[cur].own&&!$('own').value.trim()};
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('.g');if(!b)return;cur=+b.dataset.i;const g=G[cur];
+ boxes.forEach(o=>o.classList.toggle('sel',o===b));b.classList.add('open');b.setAttribute('aria-label',g.n);
+ $('nm').textContent=g.n;$('tx').textContent=g.t;$('own').hidden=!g.own;$('sheet').classList.add('up');check();
+ b.scrollIntoView({block:'center',behavior:'smooth'})});
+$('own').addEventListener('input',check);
+$('ok').addEventListener('click',()=>{const g=G[cur],w=g.own?$('own').value.trim():g.n,m='Мій подарунок: '+w;
+ $('big').innerHTML=art(g);$('msg').textContent=m;$('copy').textContent='Скопіювати';
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
+ $('tg').href='https://t.me/share/url?url='+encodeURIComponent(URL_)+'&text='+encodeURIComponent(m);
+ $('sheet').classList.remove('up');$('pick').hidden=true;$('done').hidden=false;scrollTo(0,0);send()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Скопійовано'}catch{const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Текст виділено'}});
+$('back').addEventListener('click',()=>{$('done').hidden=true;$('pick').hidden=false;$('sheet').classList.add('up')});
+}
+</script></body></html>
