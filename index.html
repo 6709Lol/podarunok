@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8">
 <title>Обери свій подарунок</title>
-<meta name="claude:search" content="Святкова інтерактивна сторінка з шістьма подарунковими коробками на полицях. Гостя відкриває коробки, обирає м'яку іграшку, квіти, солодощі або пише власне бажання, а наприкінці бачить велике серце, що б'ється, і надсилає свій вибір повідомленням. Interactive Christmas gift picker, gift boxes on red shelves, plush toys.">
+<meta name="claude:search" content="Святкова інтерактивна сторінка: гостя протирає замерзле віконце, запалює кульки на ялинці й бачить побажання, а тоді переходить до вибору з шістьма подарунковими коробками на полицях. Гостя відкриває коробки, обирає м'яку іграшку, квіти, солодощі або пише власне бажання, а наприкінці бачить велике серце, що б'ється, і надсилає свій вибір повідомленням. Interactive Christmas gift picker, gift boxes on red shelves, plush toys.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito:wght@500;700&display=swap">
 <style>
@@ -15,6 +15,38 @@ button,.btn{min-height:50px;padding:0 24px;border:0;border-radius:99px;backgroun
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<style>
+#room{position:fixed;inset:0;z-index:5;overflow:hidden;background:radial-gradient(70% 55% at 50% 55%,#b8324f,#0000),linear-gradient(#8f1a37 78%,#57091e 78%,#6d0f28 80%,#7a3a2c 80%,#5a2620);transition:opacity 1.1s}
+#room.bye{opacity:0;pointer-events:none}
+#tree{position:absolute;left:0;bottom:7%;width:100%;height:68%}
+#tree .b{cursor:pointer;outline:none}#tree .b:focus-visible .hit{stroke:#fff3e6;stroke-width:3}
+.glow{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .6s,transform .9s cubic-bezier(.3,1.7,.5,1)}
+.ball{fill:var(--off);transition:fill .5s}
+.lit .glow{opacity:1;transform:none}.lit .ball{fill:var(--c)}
+.wait .hit{animation:call 1.8s infinite}@keyframes call{0%{stroke:#fff3e6;stroke-width:0;stroke-opacity:.8}70%,to{stroke:#fff3e6;stroke-width:16;stroke-opacity:0}}
+.lamp{opacity:.12;transition:opacity .8s}.lamp.on{opacity:1}
+#star path{fill:#8b6a4a;transition:fill 1s}#star.lit path{fill:#ffd46e}
+#say{position:absolute;inset:0 0 auto;height:27%;display:grid;align-content:center;justify-items:center;text-align:center;padding:10px 24px 0;pointer-events:none}
+#say p{font:600 clamp(24px,5vw,38px)/1.18 Lora,Georgia,serif;max-width:19em;text-wrap:balance;transition:opacity .4s}
+#open{position:absolute;inset:auto 0 max(26px,env(safe-area-inset-bottom));margin:auto;width:max-content}
+#frost{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity 1.2s}
+#frame{position:absolute;inset:0;pointer-events:none;border:clamp(12px,2.5vw,24px) solid #fff3e6;box-shadow:inset 0 0 0 4px #cfa9a0,inset 0 14px 30px #0005;transition:transform 1.6s cubic-bezier(.6,0,.3,1),opacity 1.4s}
+#frame::before,#frame::after{content:"";position:absolute;background:#fff3e6;box-shadow:0 0 0 2px #cfa9a0}
+#frame::before{left:calc(50% - 6px);width:12px;top:0;bottom:0}#frame::after{top:calc(42% - 6px);height:12px;left:0;right:0}
+#ice{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;padding:0 40px;color:#17405a;pointer-events:none;transition:opacity .6s}
+#ice div{background:#f2fafdd9;border-radius:24px;padding:22px 26px;max-width:420px}
+#ice p{margin-top:8px}#melt{pointer-events:auto;margin-top:12px;min-height:44px;background:none;color:#17405a;font-size:15px;text-decoration:underline}
+.clear #frost,.clear #ice{opacity:0;pointer-events:none}.clear #melt{visibility:hidden;pointer-events:none}
+.clear #frame{transform:scale(1.9);opacity:0}
+</style>
+<section id="room">
+<svg id="tree" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Ялинка з кульками"></svg>
+<div id="say" aria-live="polite"><p></p></div>
+<button id="open" hidden>Зазирнути під ялинку</button>
+<canvas id="frost" aria-hidden="true"></canvas>
+<div id="frame"></div>
+<div id="ice"><div><h1>Протри віконце</h1><p>Проведи пальцем по замерзлому склу. Там усередині щось є.</p><button id="melt">Розтопити одразу</button></div></div>
+</section>
 <style>
 #lights{display:block;width:100%;height:74px}
 #lights circle{animation:tw 2.6s infinite alternate}@keyframes tw{to{opacity:.45}}
@@ -109,5 +141,48 @@ $('ok').addEventListener('click',()=>{const g=G[cur],w=g.own?$('own').value.trim
  $('sheet').classList.remove('up');$('pick').hidden=true;$('done').hidden=false;scrollTo(0,0);send()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Скопійовано'}catch{const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Текст виділено'}});
 $('back').addEventListener('click',()=>{$('done').hidden=true;$('pick').hidden=false;$('sheet').classList.add('up')});
+}
+
+{
+const $=i=>document.getElementById(i),room=$('room'),cv=$('frost'),x=cv.getContext('2d'),say=document.querySelector('#say p'),T=Math.PI*2;
+$('pick').inert=true;document.body.style.overflow='hidden';
+const WISH=['Тут тепло. І тут чекали саме на тебе.','Нехай у тебе завжди буде місце, куди хочеться повертатися.','Нехай сумні дні минають швидко, а добрі тягнуться довго.','Нехай поруч будуть люди, які тебе бережуть.','Нехай здійсниться те, про що ти нікому не кажеш.','І нехай цей вечір тобі запам’ятається.'];
+const B=[[152,412,'#f6c667'],[262,396,'#ff8c98'],[206,338,'#8fe0cb'],[150,284,'#ff8c98'],[246,262,'#f6c667'],[198,196,'#fff3e6']];
+const tier=(y,w,h,c)=>`<path d="M200 ${y}Q${200+w*.35} ${y+h*.62} ${200+w} ${y+h}Q${200+w*.72} ${y+h+16} ${200+w*.5} ${y+h+3}Q${200+w*.25} ${y+h+20} 200 ${y+h+6}Q${200-w*.25} ${y+h+20} ${200-w*.5} ${y+h+3}Q${200-w*.72} ${y+h+16} ${200-w} ${y+h}Q${200-w*.35} ${y+h*.62} 200 ${y}Z" fill="${c}"/><path d="M200 ${y}Q${200+w*.35} ${y+h*.62} ${200+w} ${y+h}Q${200+w*.72} ${y+h+16} ${200+w*.5} ${y+h+3}Q${200+w*.3} ${y+h*.5} 200 ${y}Z" fill="#082a24" opacity=".28"/>`;
+const lamps=[[128,440],[176,452],[228,450],[282,436],[142,368],[240,372],[264,356],[172,362],[178,310],[232,306],[268,296],[160,246],[208,240],[250,222],[172,186],[226,176],[190,146],[212,128]];
+const gift=(a,b,w,h,c,d)=>`<path d="M${a} ${b}h${w}v${h}h${-w}z" fill="${c}"/><path d="M${a+w*.42} ${b}h${w*.16}v${h}h${-w*.16}z" fill="${d}"/><path d="M${a+w/2} ${b}q-22-20-24-4 2 6 24 4 22 2 24-4-2-16-24 4z" fill="${d}"/>`;
+$('tree').innerHTML='<defs><radialGradient id="gl"><stop stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><ellipse cx="200" cy="510" rx="170" ry="10" fill="#2c0710" opacity=".45"/><path d="M184 440h32v50h-32z" fill="#5a3020"/><path d="M158 474h84l-10 36h-64z" fill="#f6c667"/><path d="M212 474h30l-10 36h-24z" fill="#a8702a" opacity=".4"/>'
++tier(290,142,160,'#1b5444')+tier(208,118,140,'#216350')+tier(134,92,120,'#28745d')+tier(70,64,100,'#31866b')
++lamps.map(([a,b],i)=>`<circle class="lamp" cx="${a}" cy="${b}" r="4" fill="${['#ffe7a8','#ffb3bd','#fff3e6'][i%3]}"/>`).join('')
++gift(60,462,56,48,'#e8849a','#fff3e6')+gift(288,452,60,58,'#7fc0b4','#8f1a37')+gift(258,480,40,30,'#fff3e6','#e8536f')
++`<g id="star"><circle class="glow" cx="200" cy="56" r="70" fill="url(#gl)"/><path d="M200 22 209 46 235 47 215 63 222 88 200 74 178 88 185 63 165 47 191 46z"/></g>`
++B.map(([a,b,c],i)=>`<g class="b" tabindex="0" role="button" aria-label="Кулька ${i+1}" data-i="${i}" style="--c:${c};--off:#5d7f74"><circle class="glow" cx="${a}" cy="${b}" r="52" fill="url(#gl)"/><path d="M${a} ${b-26}v10" stroke="#f6c667" stroke-width="3"/><circle class="hit" cx="${a}" cy="${b}" r="17" fill="none"/><circle class="ball" cx="${a}" cy="${b}" r="17"/><path d="M${a-9} ${b-3}q1-8 8-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/><circle cx="${a}" cy="${b}" r="32" fill="transparent"/></g>`).join('');
+let ac;const note=(f,t=0,v=.12,len=2.2)=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const s=ac.currentTime+t;for(const [m,k] of[[1,1],[2.01,.3],[3.02,.12]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v*k,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+len);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+len)}}catch{}};
+const tell=t=>{say.style.opacity=0;setTimeout(()=>{say.textContent=t;say.style.opacity=1},say.textContent?300:0)};
+// Іній на склі, який стирають пальцем
+const GX=10,GY=16;let W=1,H=1,cells=new Set,open=false,prev=null,tried=false;
+const ice=()=>{const d=Math.min(devicePixelRatio||1,2);W=room.clientWidth;H=room.clientHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);x.globalCompositeOperation='source-over';
+ const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#e9f6fb');g.addColorStop(.5,'#c3dfeb');g.addColorStop(1,'#dcedf4');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='#fff';x.lineCap='round';const n=Math.min(70,W*H/7000);
+ const fern=(a,b,q,l,k)=>{const c=a+Math.cos(q)*l,e=b+Math.sin(q)*l;x.globalAlpha=.35+.15*k;x.lineWidth=.6+k*.6;x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.stroke();if(k)for(let i=1;i<6;i++){const p=i/6,m=l*.38*(1-p*.6);for(const z of[-.9,.9])fern(a+(c-a)*p,b+(e-b)*p,q+z,m,k-1)}};
+ for(let i=0;i<n;i++){const s=i%4,u=Math.random(),a=s==0?0:s==1?W:u*W,b=s==2?0:s==3?H:u*H;fern(i%3?Math.random()*W:a,i%3?Math.random()*H:b,Math.random()*T,40+Math.random()*90,2)}
+ x.globalAlpha=1;x.globalCompositeOperation='destination-out';cells=new Set};
+ice();addEventListener('resize',()=>{if(!open)ice()});
+const clear=()=>{if(open)return;open=true;room.classList.add('clear');[392,493.88,587.33].forEach((f,i)=>note(f,i*.18));setTimeout(()=>{tell('Торкнися кульок на ялинці');wait()},700)};
+const wipe=(a,b)=>{const r=Math.max(34,Math.min(W,H)*.1);x.lineWidth=r*2;x.lineJoin='round';x.beginPath();x.moveTo(...(prev||[a-.1,b]));x.lineTo(a,b);x.stroke();
+ const [p,q]=prev||[a,b],m=Math.ceil(Math.hypot(a-p,b-q)/20)||1;for(let i=0;i<=m;i++){const c=p+(a-p)*i/m,e=q+(b-q)*i/m;for(let gx=0;gx<GX;gx++)for(let gy=0;gy<GY;gy++)if(Math.hypot((gx+.5)*W/GX-c,(gy+.5)*H/GY-e)<r)cells.add(gx*99+gy)}
+ prev=[a,b];const k=cells.size/(GX*GY);if(k>.07)$('ice').style.opacity=0;if(k>.45)clear()};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);prev=null;tried=true;wipe(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType!=='mouse')return;for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])wipe(v.clientX,v.clientY)});
+cv.addEventListener('pointerup',()=>prev=null);cv.addEventListener('pointerleave',()=>prev=null);
+$('melt').addEventListener('click',clear);
+// Кульки
+const balls=[...document.querySelectorAll('.b')],lp=[...document.querySelectorAll('.lamp')];let n=0;
+const wait=()=>{balls.forEach(b=>b.classList.remove('wait'));balls.find(b=>!b.classList.contains('lit'))?.classList.add('wait')};
+const light=b=>{if(!b||b.classList.contains('lit')||n>=balls.length)return;b.classList.add('lit');note([392,440,493.88,587.33,659.25,783.99][n]);tell(WISH[n]);n++;lp.forEach((l,i)=>l.classList.toggle('on',i<n*3));wait();
+ if(n===balls.length)setTimeout(()=>{$('star').classList.add('lit');[523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,i*.16,.1,3.5));tell('Ялинка сяє, і під нею є дещо для тебе.');$('open').hidden=false},2800)};
+$('tree').addEventListener('click',e=>light(e.target.closest('.b')));
+$('tree').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();light(e.target.closest('.b'))}});
+$('open').addEventListener('click',()=>{$('pick').inert=false;document.body.style.overflow='';scrollTo(0,0);room.classList.add('bye');setTimeout(()=>room.hidden=true,1200)});
 }
 </script></body></html>
